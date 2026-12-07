@@ -207,6 +207,12 @@
       border-color: #bbf7d0;
     }
 
+    .stat-badge.red {
+      color: var(--red);
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+
     .market-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -246,8 +252,19 @@
     .btn:hover { opacity: 0.9; }
     .btn-buy { background: var(--green); color: white; width: 100%; margin-top: 6px; }
     .btn-chart { background: var(--primary); color: white; width: 100%; margin-top: 6px; }
-    .btn-sell { background: var(--red); color: white; }
+    .btn-sell { background: var(--red); color: white; margin-right: 4px; }
+    .btn-sell-all { background: #991b1b; color: white; }
+    .btn-clear-depot { background: #111827; color: white; }
     .btn-ai { background: var(--purple); color: white; padding: 10px 16px; margin-top: 10px; }
+
+    .depot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 25px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
 
     .table {
       width: 100%;
@@ -526,7 +543,7 @@
           <select id="difficulty">
             <option value="1">1: Einfach (4 Aktien) - Um einen Blick reinzuwerfen</option>
             <option value="2" selected>2: Mittel (7 Aktien) - Bester Modus um zu üben</option>
-            <option value="3">3: Realistisch (15 Werte) - Wie in echt</option>
+            <option value="3">3: Realistisch (35 Werte) - Wie in echt</option>
           </select>
         </div>
       </div>
@@ -538,13 +555,18 @@
         <div class="stat-badge green">Bar-Guthaben: <span id="balance">10.000,00 €</span></div>
         <div class="stat-badge">Depotwert: <span id="portfolioValue">0,00 €</span></div>
         <div class="stat-badge" style="color: var(--purple); border-color: #cbd5e1;">Gesamtkapital: <span id="totalCapital">10.000,00 €</span></div>
+        <div class="stat-badge" id="profitBadge">Gewinn/Verlust: <span id="profitLoss">0,00 € (0,00 %)</span></div>
       </div>
 
       <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 15px;">Kurse aktualisieren sich automatisch alle 3 Sekunden.</p>
 
       <div class="market-grid" id="market-grid"></div>
 
-      <h3 style="margin-top: 25px;">Mein Depot</h3>
+      <div class="depot-header">
+        <h3>Mein Depot</h3>
+        <button class="btn btn-clear-depot" onclick="clearDepot()">🗑️ Depot leeren (Alles verkaufen)</button>
+      </div>
+
       <table class="table">
         <thead>
           <tr>
@@ -582,7 +604,7 @@
     <h2 class="section-title" id="ki">KI-Depot-Assistent Mehmet</h2>
     <div class="ai-box">
       <h3 style="color: var(--purple);">🤖 Portfolio-Analyse durch KI Mehmet</h3>
-      <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 5px;">Mehmet prüft dein Depot auf Klumpenrisiko, Bar-Reserve, Diversifikation und gibt dir konkrete Tipps.</p>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 5px;">Mehmet prüft dein Depot auf Klumpenrisiko, Gewinn/Verlust, Bar-Reserve, Krypto-Anteil und gibt dir konkrete Tipps.</p>
       <button class="btn btn-ai" onclick="analyzePortfolio()">Depot jetzt von KI Mehmet analysieren lassen</button>
       <div class="ai-response" id="ai-response">Starte die Analyse, um eine detaillierte Rückmeldung von KI Mehmet zu erhalten.</div>
     </div>
@@ -620,28 +642,57 @@
 
   <script>
     const allStocks = [
-      { id: 'AAPL', name: 'Apple Inc.', price: 180.00, prevPrice: 180.00, diff: 1, history: [180.00] },
-      { id: 'MSFT', name: 'Microsoft', price: 320.00, prevPrice: 320.00, diff: 1, history: [320.00] },
-      { id: 'KO', name: 'Coca-Cola', price: 60.00, prevPrice: 60.00, diff: 1, history: [60.00] },
-      { id: 'SAP', name: 'SAP SE', price: 170.00, prevPrice: 170.00, diff: 1, history: [170.00] },
-      
-      { id: 'TSLA', name: 'Tesla Motors', price: 230.00, prevPrice: 230.00, diff: 2, history: [230.00] },
-      { id: 'NVDA', name: 'NVIDIA Corp.', price: 450.00, prevPrice: 450.00, diff: 2, history: [450.00] },
-      { id: 'ADS', name: 'Adidas AG', price: 210.00, prevPrice: 210.00, diff: 2, history: [210.00] },
-      
-      { id: 'AMZN', name: 'Amazon', price: 175.00, prevPrice: 175.00, diff: 3, history: [175.00] },
-      { id: 'GOOGL', name: 'Alphabet (Google)', price: 140.00, prevPrice: 140.00, diff: 3, history: [140.00] },
-      { id: 'NFLX', name: 'Netflix', price: 610.00, prevPrice: 610.00, diff: 3, history: [610.00] },
-      { id: 'BMW', name: 'BMW AG', price: 95.00, prevPrice: 95.00, diff: 3, history: [95.00] },
-      { id: 'BTC', name: 'Bitcoin (Crypto)', price: 620.00, prevPrice: 620.00, diff: 3, history: [620.00] },
-      { id: 'ETH', name: 'Ethereum (Crypto)', price: 340.00, prevPrice: 340.00, diff: 3, history: [340.00] },
-      { id: 'GOLD', name: 'Gold (Unze)', price: 2300.00, prevPrice: 2300.00, diff: 3, history: [2300.00] },
-      { id: 'OIL', name: 'Brent Rohöl', price: 85.00, prevPrice: 85.00, diff: 3, history: [85.00] }
+      // Stufe 1: Einfach (4 Werte)
+      { id: 'AAPL', name: 'Apple Inc.', price: 180.00, prevPrice: 180.00, diff: 1, type: 'tech', history: [180.00] },
+      { id: 'MSFT', name: 'Microsoft', price: 320.00, prevPrice: 320.00, diff: 1, type: 'tech', history: [320.00] },
+      { id: 'KO', name: 'Coca-Cola', price: 60.00, prevPrice: 60.00, diff: 1, type: 'konsum', history: [60.00] },
+      { id: 'SAP', name: 'SAP SE', price: 170.00, prevPrice: 170.00, diff: 1, type: 'tech', history: [170.00] },
+
+      // Stufe 2: Mittel (3 weitere = 7 Werte)
+      { id: 'TSLA', name: 'Tesla Motors', price: 230.00, prevPrice: 230.00, diff: 2, type: 'auto', history: [230.00] },
+      { id: 'NVDA', name: 'NVIDIA Corp.', price: 450.00, prevPrice: 450.00, diff: 2, type: 'tech', history: [450.00] },
+      { id: 'ADS', name: 'Adidas AG', price: 210.00, prevPrice: 210.00, diff: 2, type: 'konsum', history: [210.00] },
+
+      // Stufe 3: Realistisch (28 weitere = 35 Werte insgesamt)
+      { id: 'AMZN', name: 'Amazon', price: 175.00, prevPrice: 175.00, diff: 3, type: 'tech', history: [175.00] },
+      { id: 'GOOGL', name: 'Alphabet (Google)', price: 140.00, prevPrice: 140.00, diff: 3, type: 'tech', history: [140.00] },
+      { id: 'NFLX', name: 'Netflix', price: 610.00, prevPrice: 610.00, diff: 3, type: 'tech', history: [610.00] },
+      { id: 'BMW', name: 'BMW AG', price: 95.00, prevPrice: 95.00, diff: 3, type: 'auto', history: [95.00] },
+      { id: 'BTC', name: 'Bitcoin (Crypto)', price: 620.00, prevPrice: 620.00, diff: 3, type: 'crypto', history: [620.00] },
+      { id: 'ETH', name: 'Ethereum (Crypto)', price: 340.00, prevPrice: 340.00, diff: 3, type: 'crypto', history: [340.00] },
+      { id: 'GOLD', name: 'Gold (Unze)', price: 2300.00, prevPrice: 2300.00, diff: 3, type: 'rohstoff', history: [2300.00] },
+      { id: 'OIL', name: 'Brent Rohöl', price: 85.00, prevPrice: 85.00, diff: 3, type: 'rohstoff', history: [85.00] },
+      { id: 'MBG', name: 'Mercedes-Benz', price: 68.00, prevPrice: 68.00, diff: 3, type: 'auto', history: [68.00] },
+      { id: 'P911', name: 'Porsche AG', price: 76.00, prevPrice: 76.00, diff: 3, type: 'auto', history: [76.00] },
+      { id: 'SIE', name: 'Siemens AG', price: 185.00, prevPrice: 185.00, diff: 3, type: 'industrie', history: [185.00] },
+      { id: 'ALV', name: 'Allianz SE', price: 265.00, prevPrice: 265.00, diff: 3, type: 'finanzen', history: [265.00] },
+      { id: 'DBK', name: 'Deutsche Bank', price: 15.50, prevPrice: 15.50, diff: 3, type: 'finanzen', history: [15.50] },
+      { id: 'MC', name: 'LVMH', price: 720.00, prevPrice: 720.00, diff: 3, type: 'konsum', history: [720.00] },
+      { id: 'NKE', name: 'Nike Inc.', price: 92.00, prevPrice: 92.00, diff: 3, type: 'konsum', history: [92.00] },
+      { id: 'PEP', name: 'PepsiCo', price: 165.00, prevPrice: 165.00, diff: 3, type: 'konsum', history: [165.00] },
+      { id: 'MCD', name: "McDonald's", price: 285.00, prevPrice: 285.00, diff: 3, type: 'konsum', history: [285.00] },
+      { id: 'DIS', name: 'Walt Disney', price: 112.00, prevPrice: 112.00, diff: 3, type: 'medien', history: [112.00] },
+      { id: 'SONY', name: 'Sony Group', price: 98.00, prevPrice: 98.00, diff: 3, type: 'tech', history: [98.00] },
+      { id: 'META', name: 'Meta Platforms', price: 495.00, prevPrice: 495.00, diff: 3, type: 'tech', history: [495.00] },
+      { id: 'AMD', name: 'AMD Inc.', price: 158.00, prevPrice: 158.00, diff: 3, type: 'tech', history: [158.00] },
+      { id: 'INTC', name: 'Intel Corp.', price: 31.00, prevPrice: 31.00, diff: 3, type: 'tech', history: [31.00] },
+      { id: 'JPM', name: 'JPMorgan Chase', price: 205.00, prevPrice: 205.00, diff: 3, type: 'finanzen', history: [205.00] },
+      { id: 'V', name: 'Visa Inc.', price: 278.00, prevPrice: 278.00, diff: 3, type: 'finanzen', history: [278.00] },
+      { id: 'MA', name: 'Mastercard', price: 465.00, prevPrice: 465.00, diff: 3, type: 'finanzen', history: [465.00] },
+      { id: 'SOL', name: 'Solana (Crypto)', price: 165.00, prevPrice: 165.00, diff: 3, type: 'crypto', history: [165.00] },
+      { id: 'XRP', name: 'Ripple XRP (Crypto)', price: 1.40, prevPrice: 1.40, diff: 3, type: 'crypto', history: [1.40] },
+      { id: 'SILV', name: 'Silber (Unze)', price: 31.50, prevPrice: 31.50, diff: 3, type: 'rohstoff', history: [31.50] },
+      { id: 'GAS', name: 'Erdgas', price: 24.00, prevPrice: 24.00, diff: 3, type: 'rohstoff', history: [24.00] },
+      { id: 'BA', name: 'Boeing Co.', price: 172.00, prevPrice: 172.00, diff: 3, type: 'industrie', history: [172.00] }
     ];
 
     let activeStocks = [];
+    let startBudget = parseFloat(localStorage.getItem('tp_start_budget'));
+    if (isNaN(startBudget)) startBudget = 10000.00;
+
     let balance = parseFloat(localStorage.getItem('tp_bal'));
     if (isNaN(balance)) balance = 10000.00;
+
     let portfolio = JSON.parse(localStorage.getItem('tp_port')) || {};
     let transactions = JSON.parse(localStorage.getItem('tp_tx')) || [];
     let depotHistory = JSON.parse(localStorage.getItem('tp_depot_hist')) || [0];
@@ -671,6 +722,7 @@
       }
 
       const diffLevel = parseInt(document.getElementById('difficulty').value);
+      startBudget = budgetInput;
       balance = budgetInput;
       portfolio = {};
       transactions = [];
@@ -717,7 +769,6 @@
       const maxVal = Math.max(...dataPoints);
       const range = maxVal - minVal || 1;
 
-      // Hintergrundlinien
       ctx.strokeStyle = '#e5e7eb';
       ctx.lineWidth = 1;
       for (let i = 0; i <= 3; i++) {
@@ -728,7 +779,6 @@
         ctx.stroke();
       }
 
-      // Linie zeichnen
       ctx.strokeStyle = lineColor;
       ctx.lineWidth = 2.5;
       ctx.beginPath();
@@ -741,7 +791,6 @@
       });
       ctx.stroke();
 
-      // Min/Max Labels
       ctx.fillStyle = '#4b5563';
       ctx.font = '11px sans-serif';
       ctx.textAlign = 'left';
@@ -774,9 +823,9 @@
       transactions.slice().reverse().forEach(tx => {
         const div = document.createElement('div');
         div.className = 'history-item';
-        const tagClass = tx.type === 'Kauf' ? 'tag-buy' : 'tag-sell';
+        const tagClass = tx.type.startsWith('Kauf') ? 'tag-buy' : 'tag-sell';
         div.innerHTML = `
-          <span><span class="${tagClass}">[${tx.type}]</span> 1x ${tx.name} (${tx.id})</span>
+          <span><span class="${tagClass}">[${tx.type}]</span> ${tx.qty}x ${tx.name} (${tx.id})</span>
           <span><strong>${tx.price.toFixed(2)} €</strong> <small style="color: var(--text-muted);">(${tx.time})</small></span>
         `;
         list.appendChild(div);
@@ -825,7 +874,10 @@
             <td><strong>${id}</strong> (${stock ? stock.name : ''})</td>
             <td>${qty} Stk.</td>
             <td>${total.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</td>
-            <td><button class="btn btn-sell" onclick="sellStock('${id}')">Verkaufen (1x)</button></td>
+            <td>
+              <button class="btn btn-sell" onclick="sellStock('${id}')">1x verkaufen</button>
+              <button class="btn btn-sell-all" onclick="sellAllOfStock('${id}')">Alle</button>
+            </td>
           `;
           portList.appendChild(tr);
         }
@@ -840,12 +892,21 @@
       const grandTotal = balance + totalPortfolioVal;
       document.getElementById('totalCapital').textContent = grandTotal.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 
-      // Depot-Verlauf aktualisieren
+      const profit = grandTotal - startBudget;
+      const profitPercent = startBudget > 0 ? (profit / startBudget) * 100 : 0;
+      const profitSign = profit > 0 ? '+' : '';
+      const profitEl = document.getElementById('profitLoss');
+      const profitBadge = document.getElementById('profitBadge');
+
+      profitEl.textContent = `${profitSign}${profit.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € (${profitSign}${profitPercent.toFixed(2)} %)`;
+      profitBadge.className = 'stat-badge ' + (profit > 0 ? 'green' : (profit < 0 ? 'red' : ''));
+
       const depotColor = depotHistory.length >= 2 && totalPortfolioVal < depotHistory[0] ? '#dc2626' : '#16a34a';
       drawLineChart('depotChartCanvas', depotHistory, depotColor);
 
       renderHistory();
 
+      localStorage.setItem('tp_start_budget', startBudget);
       localStorage.setItem('tp_bal', balance);
       localStorage.setItem('tp_port', JSON.stringify(portfolio));
       localStorage.setItem('tp_tx', JSON.stringify(transactions));
@@ -858,7 +919,7 @@
         balance -= stock.price;
         portfolio[id] = (portfolio[id] || 0) + 1;
         const now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        transactions.push({ type: 'Kauf', id: stock.id, name: stock.name, price: stock.price, time: now });
+        transactions.push({ type: 'Kauf', qty: 1, id: stock.id, name: stock.name, price: stock.price, time: now });
         updateView();
       } else {
         alert('Nicht ausreichend Bar-Guthaben vorhanden!');
@@ -871,14 +932,52 @@
         balance += stock.price;
         portfolio[id] -= 1;
         const now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        transactions.push({ type: 'Verkauf', id: stock.id, name: stock.name, price: stock.price, time: now });
+        transactions.push({ type: 'Verkauf', qty: 1, id: stock.id, name: stock.name, price: stock.price, time: now });
         updateView();
       }
     }
 
+    function sellAllOfStock(id) {
+      const stock = allStocks.find(s => s.id === id);
+      const qty = portfolio[id] || 0;
+      if (qty > 0 && stock) {
+        const totalEarned = stock.price * qty;
+        balance += totalEarned;
+        portfolio[id] = 0;
+        const now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        transactions.push({ type: 'Alle verkauft', qty: qty, id: stock.id, name: stock.name, price: totalEarned, time: now });
+        updateView();
+      }
+    }
+
+    function clearDepot() {
+      let hasStocks = false;
+      for (const qty of Object.values(portfolio)) {
+        if (qty > 0) hasStocks = true;
+      }
+      if (!hasStocks) {
+        alert('Dein Depot ist bereits leer!');
+        return;
+      }
+
+      const now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      for (const [id, qty] of Object.entries(portfolio)) {
+        if (qty > 0) {
+          const stock = allStocks.find(s => s.id === id);
+          if (stock) {
+            const totalEarned = stock.price * qty;
+            balance += totalEarned;
+            transactions.push({ type: 'Depot geleert', qty: qty, id: stock.id, name: stock.name, price: totalEarned, time: now });
+          }
+        }
+      }
+      portfolio = {};
+      updateView();
+    }
+
     function analyzePortfolio() {
       const output = document.getElementById('ai-response');
-      output.innerHTML = '⏳ KI Mehmet analysiert dein Depot, deine Cash-Quote und dein Risiko...';
+      output.innerHTML = '⏳ KI Mehmet wertet dein Depot, Gewinn/Verlust, Branchen-Mix und Cash-Quote aus...';
 
       setTimeout(() => {
         let totalQty = 0;
@@ -886,6 +985,8 @@
         let totalPortfolioVal = 0;
         let maxPosName = '';
         let maxPosVal = 0;
+        let cryptoVal = 0;
+        let techVal = 0;
 
         for (const [id, qty] of Object.entries(portfolio)) {
           if (qty > 0) {
@@ -894,6 +995,9 @@
             const stock = allStocks.find(s => s.id === id);
             const val = (stock ? stock.price : 0) * qty;
             totalPortfolioVal += val;
+            if (stock && stock.type === 'crypto') cryptoVal += val;
+            if (stock && stock.type === 'tech') techVal += val;
+
             if (val > maxPosVal) {
               maxPosVal = val;
               maxPosName = stock ? stock.name : id;
@@ -902,25 +1006,53 @@
         }
 
         const grandTotal = balance + totalPortfolioVal;
+        const profit = grandTotal - startBudget;
+        const profitPercent = startBudget > 0 ? ((profit / startBudget) * 100).toFixed(2) : '0.00';
         const cashRatio = grandTotal > 0 ? Math.round((balance / grandTotal) * 100) : 100;
         const maxPosRatio = totalPortfolioVal > 0 ? Math.round((maxPosVal / totalPortfolioVal) * 100) : 0;
+        const cryptoRatio = totalPortfolioVal > 0 ? Math.round((cryptoVal / totalPortfolioVal) * 100) : 0;
+        const techRatio = totalPortfolioVal > 0 ? Math.round((techVal / totalPortfolioVal) * 100) : 0;
 
         const currentGreeting = greetings[greetingIndex % greetings.length];
         greetingIndex++;
         localStorage.setItem('tp_greet_idx', greetingIndex);
 
-        let resultText = '';
+        let lines = [];
+
         if (totalQty === 0) {
-          resultText = `💡 <strong>Status von KI Mehmet:</strong> Dein Depot ist komplett leer (100% Bargeld). Du hast aktuell kein Verlustrisiko, aber dein Geld arbeitet auch nicht für dich. Tipp: Suche dir 2–3 verschiedene Aktien für den Start aus.`;
-        } else if (positions === 1) {
-          resultText = `⚠️ <strong>Klumpenrisiko-Warnung:</strong> 100% deines investierten Geldes stecken in <strong>${maxPosName}</strong>. Wenn diese eine Aktie fällt, trifft es dein gesamtes Depot. Tipp: Kaufe Aktien aus einer anderen Branche dazu! (Bar-Reserve: ${cashRatio}%)`;
-        } else if (positions < 4) {
-          resultText = `📊 <strong>Solider Anfang:</strong> Du hältst ${totalQty} Anteile aus ${positions} verschiedenen Werten. Deine größte Position ist <strong>${maxPosName}</strong> (${maxPosRatio}% des Depots). Bar-Reserve: ${cashRatio}%. Tipp: Mit 4 oder mehr Werten streust du das Risiko noch besser.`;
+          lines.push(`💡 <strong>Depot-Status:</strong> Dein Depot ist komplett leer (100% Bargeld). Du hast aktuell kein Verlustrisiko, aber dein Geld arbeitet auch nicht für dich.`);
+          lines.push(`🎯 <strong>Empfehlung:</strong> Suche dir 2–3 unterschiedliche Aktien (z. B. Tech + Konsum) für den Start aus.`);
         } else {
-          resultText = `✅ <strong>Starke Diversifikation:</strong> Dein Depot ist mit ${positions} verschiedenen Werten (${totalQty} Anteile) sehr breit aufgestellt. Größte Position: <strong>${maxPosName}</strong> (${maxPosRatio}%). Deine Bar-Reserve liegt bei ${cashRatio}%. Weiter so!`;
+          if (profit > 0) {
+            lines.push(`📈 <strong>Performance:</strong> Stark! Du bist aktuell mit <strong>+${profit.toFixed(2)} € (+${profitPercent} %)</strong> im Plus. Vergiss nicht, Gewinne abzusichern, falls Kurse stark gestiegen sind.`);
+          } else if (profit < 0) {
+            lines.push(`📉 <strong>Performance:</strong> Du bist aktuell mit <strong>${profit.toFixed(2)} € (${profitPercent} %)</strong> im Minus. Keine Panik (kein FOMO/Panikverkauf) – prüfe, ob deine Aktien langfristig stark sind.`);
+          } else {
+            lines.push(`⚖️ <strong>Performance:</strong> Du stehst genau bei 0,00 € Gewinn/Verlust.`);
+          }
+
+          if (positions === 1) {
+            lines.push(`⚠️ <strong>Klumpenrisiko-Warnung:</strong> 100% deines investierten Geldes stecken in <strong>${maxPosName}</strong>. Wenn diese eine Aktie fällt, trifft es dein gesamtes Depot. Kaufe unbedingt andere Branchen dazu!`);
+          } else if (maxPosRatio > 55) {
+            lines.push(`⚠️ <strong>Übergewicht:</strong> Deine größte Position <strong>${maxPosName}</strong> macht allein <strong>${maxPosRatio}%</strong> deines Depots aus. Etwas mehr Gleichgewicht würde das Risiko senken.`);
+          } else {
+            lines.push(`✅ <strong>Streuung:</strong> Du hältst ${totalQty} Anteile aus ${positions} Werten. Größte Position: <strong>${maxPosName}</strong> (${maxPosRatio}%).`);
+          }
+
+          if (cryptoRatio > 40) {
+            lines.push(`🔥 <strong>Hohes Krypto-Risiko:</strong> ${cryptoRatio}% deines Depots stecken in Krypto (Bitcoin, Ethereum, Solana, XRP). Krypto schwankt extrem stark – mische ruhigere Aktien wie Coca-Cola oder Gold bei.`);
+          } else if (techRatio > 70) {
+            lines.push(`💻 <strong>Tech-Fokus:</strong> ${techRatio}% deines Depots sind Tech-Aktien. Wenn die Tech-Branche fällt, fällt fast dein ganzes Depot.`);
+          }
+
+          if (cashRatio > 60) {
+            lines.push(`💵 <strong>Hohe Bar-Reserve (${cashRatio}%):</strong> Du hast noch viel ungenutztes Guthaben. Du könntest bei günstigen Kursen noch etwas nachkaufen.`);
+          } else if (cashRatio < 10) {
+            lines.push(`🛡️ <strong>Niedrige Bar-Reserve (${cashRatio}%):</strong> Du bist fast komplett investiert. Etwas Bargeld in der Hinterhand hilft, bei Kursrückgängen günstig nachzukaufen.`);
+          }
         }
 
-        output.innerHTML = `${resultText}<br><br><em style="color: var(--purple); font-weight: bold;">- ${currentGreeting}</em>`;
+        output.innerHTML = lines.join('<br><br>') + `<br><br><em style="color: var(--purple); font-weight: bold;">- ${currentGreeting}</em>`;
       }, 600);
     }
 
@@ -959,8 +1091,5 @@
 </html>
 
 
-  
-    
-
- 
-  
+      
+        
