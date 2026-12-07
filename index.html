@@ -24,6 +24,10 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       background-color: var(--bg-color);
       color: var(--text-main);
@@ -33,7 +37,7 @@
     header {
       background: #ffffff;
       border-bottom: 1px solid var(--border-color);
-      padding: 16px 0;
+      padding: 14px 0;
       position: sticky;
       top: 0;
       z-index: 100;
@@ -46,19 +50,28 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
     .logo {
-      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.4rem;
       font-weight: 800;
-      color: var(--primary);
+      color: var(--text-main);
       text-decoration: none;
+    }
+
+    .logo span {
+      color: var(--primary);
     }
 
     nav a {
       color: var(--text-muted);
       text-decoration: none;
-      margin-left: 20px;
+      margin-left: 18px;
       font-weight: 600;
       font-size: 0.95rem;
     }
@@ -75,13 +88,13 @@
     }
 
     .hero h1 {
-      font-size: 2.2rem;
+      font-size: 2.1rem;
       margin-bottom: 10px;
     }
 
     .hero p {
       color: var(--text-muted);
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       max-width: 700px;
       margin: 0 auto;
     }
@@ -93,11 +106,12 @@
     }
 
     .section-title {
-      font-size: 1.6rem;
+      font-size: 1.55rem;
       margin-bottom: 20px;
       border-bottom: 2px solid var(--primary);
       display: inline-block;
       padding-bottom: 4px;
+      scroll-margin-top: 80px;
     }
 
     .grid-2 {
@@ -115,7 +129,7 @@
     }
 
     .card h3 {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       color: var(--primary);
       margin-bottom: 10px;
     }
@@ -129,7 +143,6 @@
       color: var(--red);
     }
 
-    /* Settings Box */
     .setup-box {
       background: #f3f4f6;
       border: 1px solid var(--border-color);
@@ -158,9 +171,9 @@
       border: 1px solid var(--border-color);
       border-radius: 6px;
       font-size: 0.95rem;
+      background: #ffffff;
     }
 
-    /* Simulation Box */
     .sim-box {
       border: 1px solid var(--border-color);
       border-radius: 8px;
@@ -174,13 +187,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
+      margin-bottom: 15px;
       flex-wrap: wrap;
       gap: 10px;
     }
 
     .stat-badge {
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: bold;
       padding: 6px 14px;
       border-radius: 6px;
@@ -196,23 +209,29 @@
 
     .market-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 15px;
       margin-bottom: 25px;
     }
 
     .stock-item {
       border: 1px solid var(--border-color);
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 15px;
       background: var(--card-bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     .stock-price {
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       font-weight: bold;
-      margin: 5px 0;
+      margin: 6px 0;
     }
+
+    .price-up { color: var(--green); }
+    .price-down { color: var(--red); }
 
     .btn {
       padding: 8px 12px;
@@ -221,23 +240,115 @@
       cursor: pointer;
       font-weight: bold;
       font-size: 0.85rem;
+      transition: opacity 0.15s;
     }
 
-    .btn-buy { background: var(--green); color: white; width: 100%; margin-top: 8px; }
+    .btn:hover { opacity: 0.9; }
+    .btn-buy { background: var(--green); color: white; width: 100%; margin-top: 6px; }
+    .btn-chart { background: var(--primary); color: white; width: 100%; margin-top: 6px; }
     .btn-sell { background: var(--red); color: white; }
     .btn-ai { background: var(--purple); color: white; padding: 10px 16px; margin-top: 10px; }
-    .btn-reset { background: #6b7280; color: white; margin-top: 15px; }
 
     .table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 15px;
+      margin-top: 12px;
+      font-size: 0.95rem;
     }
 
     .table th, .table td {
       padding: 10px;
       text-align: left;
       border-bottom: 1px solid var(--border-color);
+    }
+
+    .chart-container {
+      margin-top: 20px;
+      padding: 15px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: #fafafa;
+    }
+
+    .chart-container h4 {
+      margin-bottom: 10px;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    canvas {
+      width: 100%;
+      height: 180px;
+      display: block;
+    }
+
+    .history-box {
+      margin-top: 25px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .history-list {
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--card-bg);
+    }
+
+    .history-item {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    .tag-buy { color: var(--green); font-weight: bold; }
+    .tag-sell { color: var(--red); font-weight: bold; }
+
+    /* Modal für Aktien-Kursverlauf */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 25px;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .close-btn {
+      background: #e5e7eb;
+      color: #111827;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
     }
 
     .ai-box {
@@ -252,12 +363,12 @@
       background: #ffffff;
       border: 1px solid #ddd6fe;
       border-radius: 6px;
-      padding: 12px;
+      padding: 15px;
       margin-top: 12px;
-      color: #4c1d95;
+      color: #3b0764;
+      line-height: 1.6;
     }
 
-    /* Consent Banner */
     .consent-banner {
       position: fixed;
       bottom: 0;
@@ -265,7 +376,7 @@
       right: 0;
       background: #111827;
       color: #ffffff;
-      padding: 18px 20px;
+      padding: 16px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -306,14 +417,35 @@
   <!-- Rechtliches-Banner -->
   <div class="consent-banner" id="consentBanner">
     <p>
-      <strong>Rechtlicher Hinweis & Nutzungsbedingungen:</strong> Diese Webseite dient ausschließlich zu Informations- und Bildungszwecken. Alle gezeigten Finanzkurse und Transaktionen im Simulator sind rein virtuell. Bitte bestätige die Nutzungsbedingungen, Risikohinweise und die Datenschutzerklärung, um fortzufahren.
+      <strong>Rechtlicher Hinweis &amp; Nutzungsbedingungen:</strong> Diese Webseite dient ausschließlich zu Informations- und Bildungszwecken. Alle gezeigten Finanzkurse und Transaktionen im Simulator sind rein virtuell. Bitte bestätige die Nutzungsbedingungen, Risikohinweise und die Datenschutzerklärung, um fortzufahren.
     </p>
-    <button class="consent-btn" onclick="acceptConsent()">Alle Bedingungen akzeptieren & Fortfahren</button>
+    <button class="consent-btn" onclick="acceptConsent()">Alle Bedingungen akzeptieren &amp; Fortfahren</button>
+  </div>
+
+  <!-- Modal für Aktien-Kursverlauf -->
+  <div class="modal-overlay" id="chartModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Kursverlauf</h3>
+        <button class="close-btn" onclick="closeChartModal()">Schließen ✕</button>
+      </div>
+      <canvas id="stockChartCanvas"></canvas>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 10px;">
+        Zeigt die letzten Kursbewegungen dieser Aktie im Simulator.
+      </p>
+    </div>
   </div>
 
   <header>
     <div class="header-container">
-      <a href="#" class="logo">📈 TradePulse</a>
+      <a href="#" class="logo">
+        <svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="64" height="64" rx="14" fill="#2563eb"/>
+          <path d="M12 42L24 30L34 38L50 18" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="50" cy="18" r="5" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>
+        </svg>
+        Trade<span>Pulse</span>
+      </a>
       <nav>
         <a href="#erklaerung">Grundlagen</a>
         <a href="#risiken">Risiken</a>
@@ -325,7 +457,7 @@
   </header>
 
   <section class="hero">
-    <h1>Aktienmarkt & Trading einfach erklärt</h1>
+    <h1>Aktienmarkt &amp; Trading einfach erklärt</h1>
     <p>Eine verständliche Übersicht zu Börsenmechanismen, Chancen, Risiken, rechtlichen Grundlagen und einer interaktiven Markt-Simulation.</p>
   </section>
 
@@ -364,7 +496,7 @@
       </div>
 
       <div class="card warning-card">
-        <h3>Psychologie & Emotionen</h3>
+        <h3>Psychologie &amp; Emotionen</h3>
         <p>Emotionen wie Gier und die Angst, etwas zu verpassen (FOMO), führen oft zu falschen Entscheidungen. Ein Disziplinmangel ist die häufigste Ursache für Verluste.</p>
       </div>
 
@@ -393,7 +525,7 @@
           <label for="difficulty">Schwierigkeitsgrad:</label>
           <select id="difficulty">
             <option value="1">1: Einfach (4 Aktien) - Um einen Blick reinzuwerfen</option>
-            <option value="2" selected>2: Mittel (7 Aktien) - Bestes Modus um zu üben</option>
+            <option value="2" selected>2: Mittel (7 Aktien) - Bester Modus um zu üben</option>
             <option value="3">3: Realistisch (15 Werte) - Wie in echt</option>
           </select>
         </div>
@@ -428,19 +560,35 @@
           </tr>
         </tbody>
       </table>
+
+      <!-- Depot-Verlauf Diagramm -->
+      <div class="chart-container">
+        <h4>📈 Verlauf meines Depotwerts</h4>
+        <canvas id="depotChartCanvas"></canvas>
+      </div>
+
+      <!-- Transaktions-Verlauf -->
+      <div class="history-box">
+        <h4>📜 Transaktions-Verlauf</h4>
+        <div class="history-list" id="history-list">
+          <div class="history-item" style="color: var(--text-muted); justify-content: center;">
+            Noch keine Transaktionen durchgeführt.
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- KI Assistent Mehmet -->
     <h2 class="section-title" id="ki">KI-Depot-Assistent Mehmet</h2>
     <div class="ai-box">
       <h3 style="color: var(--purple);">🤖 Portfolio-Analyse durch KI Mehmet</h3>
-      <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 5px;">Analyse der aktuellen Depotverteilung auf Risikofaktoren.</p>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 5px;">Mehmet prüft dein Depot auf Klumpenrisiko, Bar-Reserve, Diversifikation und gibt dir konkrete Tipps.</p>
       <button class="btn btn-ai" onclick="analyzePortfolio()">Depot jetzt von KI Mehmet analysieren lassen</button>
-      <div class="ai-response" id="ai-response">Starte die Analyse, um Rückmeldung von KI Mehmet zu erhalten.</div>
+      <div class="ai-response" id="ai-response">Starte die Analyse, um eine detaillierte Rückmeldung von KI Mehmet zu erhalten.</div>
     </div>
 
     <!-- Rechtlicher Bereich -->
-    <h2 class="section-title" id="rechtliches">Rechtliches & Transparenz</h2>
+    <h2 class="section-title" id="rechtliches">Rechtliches &amp; Transparenz</h2>
     <section style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 25px; margin-bottom: 40px; font-size: 0.9rem;">
       
       <h3 style="font-size: 1.1rem; color: #111827; margin-bottom: 8px;">Impressum</h3>
@@ -460,41 +608,45 @@
 
       <h3 style="font-size: 1.1rem; color: #111827; margin-bottom: 8px;">Datenschutzerklärung</h3>
       <p style="color: var(--text-muted);">
-        Diese Website wird über GitHub Pages gehostet. Beim Aufruf der Webseite erfasst der Provider (GitHub Inc.) automatisch Server-Logfiles (z. B. IP-Adresse, Datum und Uhrzeit des Zugriffs). Auf dieser Webseite werden keine personenbezogenen Daten verarbeitet, keine Marketing-Cookies gesetzt und keine Tracking-Dienste eingesetzt. Lokale Einstellungen (wie der Simulator-Fortschritt) werden ausschließlich lokal in Ihrem Browser (`localStorage`) gespeichert.
+        Diese Website wird über GitHub Pages gehostet. Beim Aufruf der Webseite erfasst der Provider (GitHub Inc.) automatisch Server-Logfiles (z. B. IP-Adresse, Datum und Uhrzeit des Zugriffs). Auf dieser Webseite werden keine personenbezogenen Daten verarbeitet, keine Marketing-Cookies gesetzt und keine Tracking-Dienste eingesetzt. Lokale Einstellungen (wie der Simulator-Fortschritt) werden ausschließlich lokal in Ihrem Browser (<code>localStorage</code>) gespeichert.
       </p>
     </section>
 
   </div>
 
   <footer>
-    <p>&copy; TradePulse - Informationsportal für Finanzen & Börsenmechanismen</p>
+    <p>&copy; TradePulse by Taha - Informationsportal für Finanzen &amp; Börsenmechanismen</p>
   </footer>
 
   <script>
     const allStocks = [
-      { id: 'AAPL', name: 'Apple Inc.', price: 180.00, diff: 1 },
-      { id: 'MSFT', name: 'Microsoft', price: 320.00, diff: 1 },
-      { id: 'KO', name: 'Coca-Cola', price: 60.00, diff: 1 },
-      { id: 'SAP', name: 'SAP SE', price: 170.00, diff: 1 },
+      { id: 'AAPL', name: 'Apple Inc.', price: 180.00, prevPrice: 180.00, diff: 1, history: [180.00] },
+      { id: 'MSFT', name: 'Microsoft', price: 320.00, prevPrice: 320.00, diff: 1, history: [320.00] },
+      { id: 'KO', name: 'Coca-Cola', price: 60.00, prevPrice: 60.00, diff: 1, history: [60.00] },
+      { id: 'SAP', name: 'SAP SE', price: 170.00, prevPrice: 170.00, diff: 1, history: [170.00] },
       
-      { id: 'TSLA', name: 'Tesla Motors', price: 230.00, diff: 2 },
-      { id: 'NVDA', name: 'NVIDIA Corp.', price: 450.00, diff: 2 },
-      { id: 'ADS', name: 'Adidas AG', price: 210.00, diff: 2 },
+      { id: 'TSLA', name: 'Tesla Motors', price: 230.00, prevPrice: 230.00, diff: 2, history: [230.00] },
+      { id: 'NVDA', name: 'NVIDIA Corp.', price: 450.00, prevPrice: 450.00, diff: 2, history: [450.00] },
+      { id: 'ADS', name: 'Adidas AG', price: 210.00, prevPrice: 210.00, diff: 2, history: [210.00] },
       
-      { id: 'AMZN', name: 'Amazon', price: 175.00, diff: 3 },
-      { id: 'GOOGL', name: 'Alphabet (Google)', price: 140.00, diff: 3 },
-      { id: 'NFLX', name: 'Netflix', price: 610.00, diff: 3 },
-      { id: 'BMW', name: 'BMW AG', price: 95.00, diff: 3 },
-      { id: 'BTC', name: 'Bitcoin (Crypto)', price: 620.00, diff: 3 },
-      { id: 'ETH', name: 'Ethereum (Crypto)', price: 340.00, diff: 3 },
-      { id: 'GOLD', name: 'Gold (Unze)', price: 2300.00, diff: 3 },
-      { id: 'OIL', name: 'Brent Rohöl', price: 85.00, diff: 3 }
+      { id: 'AMZN', name: 'Amazon', price: 175.00, prevPrice: 175.00, diff: 3, history: [175.00] },
+      { id: 'GOOGL', name: 'Alphabet (Google)', price: 140.00, prevPrice: 140.00, diff: 3, history: [140.00] },
+      { id: 'NFLX', name: 'Netflix', price: 610.00, prevPrice: 610.00, diff: 3, history: [610.00] },
+      { id: 'BMW', name: 'BMW AG', price: 95.00, prevPrice: 95.00, diff: 3, history: [95.00] },
+      { id: 'BTC', name: 'Bitcoin (Crypto)', price: 620.00, prevPrice: 620.00, diff: 3, history: [620.00] },
+      { id: 'ETH', name: 'Ethereum (Crypto)', price: 340.00, prevPrice: 340.00, diff: 3, history: [340.00] },
+      { id: 'GOLD', name: 'Gold (Unze)', price: 2300.00, prevPrice: 2300.00, diff: 3, history: [2300.00] },
+      { id: 'OIL', name: 'Brent Rohöl', price: 85.00, prevPrice: 85.00, diff: 3, history: [85.00] }
     ];
 
     let activeStocks = [];
-    let balance = parseFloat(localStorage.getItem('tp_bal')) || 10000.00;
+    let balance = parseFloat(localStorage.getItem('tp_bal'));
+    if (isNaN(balance)) balance = 10000.00;
     let portfolio = JSON.parse(localStorage.getItem('tp_port')) || {};
+    let transactions = JSON.parse(localStorage.getItem('tp_tx')) || [];
+    let depotHistory = JSON.parse(localStorage.getItem('tp_depot_hist')) || [0];
     let greetingIndex = parseInt(localStorage.getItem('tp_greet_idx')) || 0;
+    let currentModalStockId = null;
 
     const greetings = [
       "Gruß von Taha",
@@ -502,7 +654,6 @@
       "Gruß von Arda"
     ];
 
-    // Consent Banner Check
     if (localStorage.getItem('tp_consent') === 'true') {
       document.getElementById('consentBanner').style.display = 'none';
     }
@@ -520,9 +671,10 @@
       }
 
       const diffLevel = parseInt(document.getElementById('difficulty').value);
-      
       balance = budgetInput;
       portfolio = {};
+      transactions = [];
+      depotHistory = [0];
       
       filterStocksByDiff(diffLevel);
       updateView();
@@ -538,6 +690,99 @@
       }
     }
 
+    function drawLineChart(canvasId, dataPoints, lineColor) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width || 500;
+      canvas.height = 180;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const pad = 25;
+
+      ctx.clearRect(0, 0, w, h);
+
+      if (dataPoints.length < 2) {
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Warte auf weitere Kursdaten...', w / 2, h / 2);
+        return;
+      }
+
+      const minVal = Math.min(...dataPoints);
+      const maxVal = Math.max(...dataPoints);
+      const range = maxVal - minVal || 1;
+
+      // Hintergrundlinien
+      ctx.strokeStyle = '#e5e7eb';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 3; i++) {
+        const y = pad + (i * (h - 2 * pad)) / 3;
+        ctx.beginPath();
+        ctx.moveTo(pad, y);
+        ctx.lineTo(w - pad, y);
+        ctx.stroke();
+      }
+
+      // Linie zeichnen
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+
+      dataPoints.forEach((val, idx) => {
+        const x = pad + (idx / (dataPoints.length - 1)) * (w - 2 * pad);
+        const y = h - pad - ((val - minVal) / range) * (h - 2 * pad);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Min/Max Labels
+      ctx.fillStyle = '#4b5563';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(maxVal.toFixed(2) + ' €', pad, pad - 6);
+      ctx.fillText(minVal.toFixed(2) + ' €', pad, h - 6);
+    }
+
+    function openChartModal(stockId) {
+      currentModalStockId = stockId;
+      const stock = allStocks.find(s => s.id === stockId);
+      if (!stock) return;
+      document.getElementById('modalTitle').textContent = `Kursverlauf: ${stock.name} (${stock.id})`;
+      document.getElementById('chartModal').style.display = 'flex';
+      drawLineChart('stockChartCanvas', stock.history, '#2563eb');
+    }
+
+    function closeChartModal() {
+      currentModalStockId = null;
+      document.getElementById('chartModal').style.display = 'none';
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('history-list');
+      if (transactions.length === 0) {
+        list.innerHTML = '<div class="history-item" style="color: var(--text-muted); justify-content: center;">Noch keine Transaktionen durchgeführt.</div>';
+        return;
+      }
+
+      list.innerHTML = '';
+      transactions.slice().reverse().forEach(tx => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        const tagClass = tx.type === 'Kauf' ? 'tag-buy' : 'tag-sell';
+        div.innerHTML = `
+          <span><span class="${tagClass}">[${tx.type}]</span> 1x ${tx.name} (${tx.id})</span>
+          <span><strong>${tx.price.toFixed(2)} €</strong> <small style="color: var(--text-muted);">(${tx.time})</small></span>
+        `;
+        list.appendChild(div);
+      });
+    }
+
     function updateView() {
       document.getElementById('balance').textContent = balance.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 
@@ -545,12 +790,19 @@
       marketGrid.innerHTML = '';
 
       activeStocks.forEach(s => {
+        const trendClass = s.price > s.prevPrice ? 'price-up' : (s.price < s.prevPrice ? 'price-down' : '');
+        const trendArrow = s.price > s.prevPrice ? '▲' : (s.price < s.prevPrice ? '▼' : '');
         const div = document.createElement('div');
         div.className = 'stock-item';
         div.innerHTML = `
-          <strong>${s.name}</strong> (${s.id})
-          <div class="stock-price">${s.price.toFixed(2)} €</div>
-          <button class="btn btn-buy" onclick="buyStock('${s.id}')">Kaufen (1x)</button>
+          <div>
+            <strong>${s.name}</strong> (${s.id})
+            <div class="stock-price ${trendClass}">${s.price.toFixed(2)} € ${trendArrow}</div>
+          </div>
+          <div>
+            <button class="btn btn-buy" onclick="buyStock('${s.id}')">Kaufen (1x)</button>
+            <button class="btn btn-chart" onclick="openChartModal('${s.id}')">📊 Kursverlauf</button>
+          </div>
         `;
         marketGrid.appendChild(div);
       });
@@ -588,8 +840,16 @@
       const grandTotal = balance + totalPortfolioVal;
       document.getElementById('totalCapital').textContent = grandTotal.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 
+      // Depot-Verlauf aktualisieren
+      const depotColor = depotHistory.length >= 2 && totalPortfolioVal < depotHistory[0] ? '#dc2626' : '#16a34a';
+      drawLineChart('depotChartCanvas', depotHistory, depotColor);
+
+      renderHistory();
+
       localStorage.setItem('tp_bal', balance);
       localStorage.setItem('tp_port', JSON.stringify(portfolio));
+      localStorage.setItem('tp_tx', JSON.stringify(transactions));
+      localStorage.setItem('tp_depot_hist', JSON.stringify(depotHistory));
     }
 
     function buyStock(id) {
@@ -597,6 +857,8 @@
       if (balance >= stock.price) {
         balance -= stock.price;
         portfolio[id] = (portfolio[id] || 0) + 1;
+        const now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        transactions.push({ type: 'Kauf', id: stock.id, name: stock.name, price: stock.price, time: now });
         updateView();
       } else {
         alert('Nicht ausreichend Bar-Guthaben vorhanden!');
@@ -608,24 +870,40 @@
       if (portfolio[id] && portfolio[id] > 0) {
         balance += stock.price;
         portfolio[id] -= 1;
+        const now = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        transactions.push({ type: 'Verkauf', id: stock.id, name: stock.name, price: stock.price, time: now });
         updateView();
       }
     }
 
     function analyzePortfolio() {
       const output = document.getElementById('ai-response');
-      output.innerHTML = '⏳ KI Mehmet wertet Daten aus...';
+      output.innerHTML = '⏳ KI Mehmet analysiert dein Depot, deine Cash-Quote und dein Risiko...';
 
       setTimeout(() => {
         let totalQty = 0;
         let positions = 0;
+        let totalPortfolioVal = 0;
+        let maxPosName = '';
+        let maxPosVal = 0;
 
         for (const [id, qty] of Object.entries(portfolio)) {
           if (qty > 0) {
             totalQty += qty;
             positions++;
+            const stock = allStocks.find(s => s.id === id);
+            const val = (stock ? stock.price : 0) * qty;
+            totalPortfolioVal += val;
+            if (val > maxPosVal) {
+              maxPosVal = val;
+              maxPosName = stock ? stock.name : id;
+            }
           }
         }
+
+        const grandTotal = balance + totalPortfolioVal;
+        const cashRatio = grandTotal > 0 ? Math.round((balance / grandTotal) * 100) : 100;
+        const maxPosRatio = totalPortfolioVal > 0 ? Math.round((maxPosVal / totalPortfolioVal) * 100) : 0;
 
         const currentGreeting = greetings[greetingIndex % greetings.length];
         greetingIndex++;
@@ -633,11 +911,13 @@
 
         let resultText = '';
         if (totalQty === 0) {
-          resultText = '💡 <strong>Status von KI Mehmet:</strong> Das Depot ist leer. Du hältst 100% Bargeld. Kein Verlustrisiko, aber auch keine Ertragschancen.';
+          resultText = `💡 <strong>Status von KI Mehmet:</strong> Dein Depot ist komplett leer (100% Bargeld). Du hast aktuell kein Verlustrisiko, aber dein Geld arbeitet auch nicht für dich. Tipp: Suche dir 2–3 verschiedene Aktien für den Start aus.`;
         } else if (positions === 1) {
-          resultText = '⚠️ <strong>Klumpenrisiko-Warnung:</strong> Du setzt dein gesamtes Kapital auf nur eine einzige Aktie. Das Risiko ist hoch!';
+          resultText = `⚠️ <strong>Klumpenrisiko-Warnung:</strong> 100% deines investierten Geldes stecken in <strong>${maxPosName}</strong>. Wenn diese eine Aktie fällt, trifft es dein gesamtes Depot. Tipp: Kaufe Aktien aus einer anderen Branche dazu! (Bar-Reserve: ${cashRatio}%)`;
+        } else if (positions < 4) {
+          resultText = `📊 <strong>Solider Anfang:</strong> Du hältst ${totalQty} Anteile aus ${positions} verschiedenen Werten. Deine größte Position ist <strong>${maxPosName}</strong> (${maxPosRatio}% des Depots). Bar-Reserve: ${cashRatio}%. Tipp: Mit 4 oder mehr Werten streust du das Risiko noch besser.`;
         } else {
-          resultText = `✅ <strong>Gute Risikostreuung:</strong> Dein Depot enthält ${totalQty} Positionen aus ${positions} Werten. Das senkt das Gesamtrisiko.`;
+          resultText = `✅ <strong>Starke Diversifikation:</strong> Dein Depot ist mit ${positions} verschiedenen Werten (${totalQty} Anteile) sehr breit aufgestellt. Größte Position: <strong>${maxPosName}</strong> (${maxPosRatio}%). Deine Bar-Reserve liegt bei ${cashRatio}%. Weiter so!`;
         }
 
         output.innerHTML = `${resultText}<br><br><em style="color: var(--purple); font-weight: bold;">- ${currentGreeting}</em>`;
@@ -645,16 +925,36 @@
     }
 
     setInterval(() => {
-      activeStocks.forEach(s => {
+      let currentDepotVal = 0;
+      allStocks.forEach(s => {
+        s.prevPrice = s.price;
         const change = (Math.random() - 0.49) * (s.diff === 3 ? 6 : 2.5);
         s.price = Math.max(1, s.price + change);
+        s.history.push(s.price);
+        if (s.history.length > 25) s.history.shift();
       });
+
+      for (const [id, qty] of Object.entries(portfolio)) {
+        if (qty > 0) {
+          const stock = allStocks.find(s => s.id === id);
+          if (stock) currentDepotVal += stock.price * qty;
+        }
+      }
+
+      depotHistory.push(currentDepotVal);
+      if (depotHistory.length > 30) depotHistory.shift();
+
       updateView();
+
+      if (currentModalStockId) {
+        const stock = allStocks.find(s => s.id === currentModalStockId);
+        if (stock) drawLineChart('stockChartCanvas', stock.history, '#2563eb');
+      }
     }, 3000);
 
-    // Initial Start
     filterStocksByDiff(2);
     updateView();
   </script>
 </body>
 </html>
+
